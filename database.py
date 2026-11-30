@@ -54,6 +54,7 @@ def init_database():
     side_effect_flag INTEGER NOT NULL
         CHECK (side_effect_flag IN (0, 1)),
     reason TEXT,
+        detected_reactions TEXT,
     content_hash TEXT NOT NULL,
     classified_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (comment_id)
@@ -68,6 +69,21 @@ CREATE TABLE IF NOT EXISTS fda_reactions (
     PRIMARY KEY (active_ingredient, reaction)
 );
     """)
+
+    # Database migration
+    columns = conn.execute(
+        "PRAGMA table_info(classifications)"
+    ).fetchall()
+
+    column_names = [row["name"] for row in columns]
+
+    if "detected_reactions" not in column_names:
+        conn.execute("""
+            ALTER TABLE classifications
+            ADD COLUMN detected_reactions TEXT
+        """)
+
+        print("Migration: detected_reactions added.")
 
     conn.commit()
     conn.close()

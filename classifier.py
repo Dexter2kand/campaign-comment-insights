@@ -43,6 +43,58 @@ SAFETY_KEYWORDS = [
     "nebenwirkung",
     "irgendwie komisch"
 ]
+REACTION_MAP = {
+    "HEADACHE": [
+        "headache", "kopfschmerzen"
+    ],
+    "DIZZINESS": [
+        "dizzy", "dizziness", "schwindel", "schwindelig"
+    ],
+    "NAUSEA": [
+        "nausea", "übelkeit"
+    ],
+    "VOMITING": [
+        "vomiting", "erbrechen"
+    ],
+    "RASH": [
+        "rash", "ausschlag"
+    ],
+    "SWELLING": [
+        "swelling", "schwellung"
+    ],
+    "DIARRHOEA": [
+        "diarrhea", "diarrhoea", "durchfall"
+    ],
+    "DYSPNOEA": [
+        "shortness of breath", "atemnot"
+    ],
+    "FATIGUE": [
+        "fatigue", "tiredness", "müdigkeit"
+    ],
+    "INSOMNIA": [
+        "insomnia", "schlaflosigkeit"
+    ],
+    "PAIN": [
+        "pain", "schmerzen"
+    ]
+}
+
+
+def extract_reactions(comment):
+    text = comment.casefold()
+
+    reactions = set()
+
+    for reaction, keywords in REACTION_MAP.items():
+        if any(word in text for word in keywords):
+            reactions.add(reaction)
+
+    if "HEADACHE" in reactions:
+        reactions.discard("PAIN")
+
+    return sorted(reactions)
+
+
 def classify_comment(comment):
 
     prompt = PROMPT_FILE.read_text(encoding="utf-8")
@@ -97,8 +149,14 @@ def classify_comment(comment):
             "Safety screening detected: "
             + ", ".join(matched_keywords)
         )
-    return result
 
+    result["detected_reactions"] = extract_reactions(comment)
+
+    if result["detected_reactions"]:
+        result["side_effect_flag"] = True
+        result["topic"] = "side_effect"
+
+    return result
 
 if __name__ == "__main__":
 

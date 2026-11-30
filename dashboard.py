@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.express as px
 
 from database import get_connection, init_database
+from fda_matching import match_reactions
 
 st.set_page_config(
     page_title="Campaign Intelligence",
@@ -90,6 +91,7 @@ with st.sidebar:
             "Overview",
             "Campaign Analysis",
             "FDA Intelligence",
+            "Reaction Matching",
             "Human Review"
         ]
     )
@@ -468,7 +470,114 @@ elif page == "FDA Intelligence":
 
     else:
         st.info("No FDA reactions available.")
+# REACTION MATCHING
 
+elif page == "Reaction Matching":
+
+    st.title("AI & FDA Reaction Matching")
+
+    st.caption(
+        "Comparison of detected adverse reactions "
+        "with openFDA reports"
+    )
+
+    st.divider()
+
+    matching = pd.DataFrame(match_reactions())
+
+    if not matching.empty:
+
+        matched = matching[
+            matching["status"] == "MATCH_FOUND"
+        ]
+
+        unmatched = matching[
+            matching["status"] == "NO_MATCH_IN_CACHED_DATA"
+        ]
+
+        unspecified = matching[
+            matching["status"] == "UNSPECIFIED_REACTION"
+        ]
+
+        c1, c2, c3, c4 = st.columns(4)
+
+        c1.metric(
+            "Flagged Comments",
+            matching["comment_id"].nunique()
+        )
+
+        c2.metric("FDA Matches", len(matched))
+        c3.metric("Not in Cache", len(unmatched))
+        c4.metric("Unspecified", len(unspecified))
+
+        st.divider()
+
+        summary = (
+            matching["status"]
+            .value_counts()
+            .rename_axis("status")
+            .reset_index(name="count")
+        )
+
+        fig = px.pie(
+            summary,
+            names="status",
+            values="count",
+            hole=0.65,
+            color="status",
+            color_discrete_map={
+                "MATCH_FOUND": "#2DD4BF",
+                "NO_MATCH_IN_CACHED_DATA": "#FB923C",
+                "UNSPECIFIED_REACTION": "#94A3B8",
+                "UNKNOWN_PRODUCT": "#F87171"
+            }
+        )
+
+        st.plotly_chart(
+            style_chart(fig),
+            use_container_width=True
+        )
+
+        st.subheader("Reaction Matching Results")
+
+        selected_status = st.selectbox(
+            "Filter by Status",
+            ["All"] + sorted(
+                matching["status"].unique().tolist()
+            )
+        )
+
+        filtered = matching.copy()
+
+        if selected_status != "All":
+
+            filtered = filtered[
+                filtered["status"] == selected_status
+            ]
+
+        st.dataframe(
+            filtered,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.download_button(
+            "Export Matching Report",
+            data=filtered.to_csv(index=False),
+            file_name="fda_matching_report.csv",
+            mime="text/csv"
+        )
+
+        st.warning(
+            "FDA reports do not establish causality. "
+            "No cached match does not mean that a reaction "
+            "has never been reported. "
+            "Human expert review is required."
+        )
+
+    else:
+
+        st.info("No flagged reactions available.")
 
 # HUMAN REVIEW
 

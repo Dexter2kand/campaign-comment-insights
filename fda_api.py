@@ -54,15 +54,48 @@ def save_reactions(ingredient, reactions):
         conn.close()
 
 
-if __name__ == "__main__":
-
+def update_all_reactions():
     init_database()
 
-    ingredient = "IBUPROFEN"
+    conn = get_connection()
 
-    reactions = fetch_reactions(ingredient)
+    try:
+        ingredients = conn.execute("""
+            SELECT DISTINCT active_ingredient
+            FROM products
+            WHERE active_ingredient IS NOT NULL
+              AND TRIM(active_ingredient) != ''
+        """).fetchall()
 
-    save_reactions(ingredient, reactions)
+    finally:
+        conn.close()
 
-    for item in reactions:
-        print(item["term"], item["count"])
+    updated = 0
+    failed = 0
+
+    print("\n--- FDA Data Collection ---")
+
+    for row in ingredients:
+        ingredient = row[0]
+
+        print(f"\nFetching: {ingredient}")
+
+        try:
+            reactions = fetch_reactions(ingredient)
+            save_reactions(ingredient, reactions)
+
+            print(f"Saved {len(reactions)} reactions")
+
+            updated += 1
+
+        except Exception as error:
+            print(f"ERROR: {error}")
+            failed += 1
+
+    print("\n--- FDA Update Summary ---")
+    print(f"Updated ingredients: {updated}")
+    print(f"Failed ingredients: {failed}")
+
+
+if __name__ == "__main__":
+    update_all_reactions()
