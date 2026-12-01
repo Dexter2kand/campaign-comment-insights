@@ -96,6 +96,10 @@ def update_all_reactions():
     print(f"Updated ingredients: {updated}")
     print(f"Failed ingredients: {failed}")
 
+    if failed > 0:
+        raise RuntimeError(
+            f"FDA update failed for {failed} ingredient(s)"
+        )
 
 if __name__ == "__main__":
     update_all_reactions()

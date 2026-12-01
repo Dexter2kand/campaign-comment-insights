@@ -1,0 +1,271 @@
+{
+  "name": "WEFRA - Campaign Intelligence Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "1756e56e-fe52-42fe-9ebc-55f3b26f741a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/process",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        64,
+        0
+      ],
+      "id": "eb8ac62b-76f9-49c6-ab1e-1a79f6743448",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "151056c7-bd73-459f-bce0-64b7137408d0",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        -16
+      ],
+      "id": "58c2e29d-8c7a-42ef-a46b-cba67d0dec88",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"project\": \"Campaign Intelligence\",\n  \"status\": \"{{ $json.status }}\",\n  \"message\": \"Pipeline execution completed\",\n  \"exit_code\": {{ $json.exit_code }},\n  \"timestamp\": \"{{ $now.setZone('Europe/Berlin').toISO() }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        -176
+      ],
+      "id": "3fccf8e3-7d37-45ee-b3ec-9b6cb02bfaf8",
+      "name": "Success Report"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"project\": \"Campaign Intelligence\",\n  \"status\": \"failed\",\n  \"message\": \"Pipeline execution failed\",\n  \"exit_code\": {{ $json.exit_code }},\n  \"timestamp\": \"{{ $now.setZone('Europe/Berlin').toISO() }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        192
+      ],
+      "id": "3dc34cc5-9de6-417e-9cc1-2a03470c6d52",
+      "name": "Error Report"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        -144
+      ],
+      "id": "d6ddc993-3c4d-4ed6-9c04-4ef34b0c6cce",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6341cca3-8ed9-49a3-8f4e-5487d45659d8",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "no_new_data",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        528,
+        112
+      ],
+      "id": "a574d8b9-a295-47b4-bc7b-42863c071a17",
+      "name": "Check No New Data"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"project\": \"Campaign Intelligence\",\n  \"status\": \"{{ $json.status }}\",\n  \"message\": \"No new deliveries found\",\n  \"exit_code\": {{ $json.exit_code }},\n  \"timestamp\": \"{{ $now.setZone('Europe/Berlin').toISO() }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        0
+      ],
+      "id": "2b214030-efe8-4952-bdc9-7e6d9a6b7048",
+      "name": "No New Data Report"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"project\": \"Campaign Intelligence\",\n  \"status\": \"connection_error\",\n  \"message\": \"FastAPI server is unavailable or request failed\",\n  \"exit_code\": null,\n  \"timestamp\": \"{{ $now.setZone('Europe/Berlin').toISO() }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        160
+      ],
+      "id": "eb1be1ab-ad90-4de6-8695-3d851ce48402",
+      "name": "Connection Error Report"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Connection Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Success Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check No New Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check No New Data": {
+      "main": [
+        [
+          {
+            "node": "No New Data Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Berlin",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

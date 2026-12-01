@@ -104,8 +104,12 @@ def process_comments():
         print(f"Flagged for review: {flagged}")
         print(f"Failed: {failed}")
 
-    finally:
+        if failed > 0:
+            raise RuntimeError(
+                f"AI analysis failed for {failed} comment(s)"
+            )
 
+    finally:
         conn.close()
 
 
