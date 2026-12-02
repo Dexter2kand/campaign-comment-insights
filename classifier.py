@@ -42,6 +42,29 @@ SAFETY_KEYWORDS = [
     "atemnot",
     "nebenwirkung",
     "irgendwie komisch"
+    "fatigue",
+    "tiredness",
+    "insomnia",
+    "fever",
+    "itching",
+    "chest pain",
+    "palpitations",
+    "fainting",
+    "abdominal pain",
+    "blurred vision",
+    "tremor",
+    "shaking",
+    "müdigkeit",
+    "erschöpfung",
+    "schlaflosigkeit",
+    "fieber",
+    "juckreiz",
+    "brustschmerzen",
+    "herzrasen",
+    "ohnmacht",
+    "bauchschmerzen",
+    "verschwommenes sehen",
+    "zittern"
 ]
 REACTION_MAP = {
     "HEADACHE": [

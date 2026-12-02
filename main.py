@@ -1,5 +1,5 @@
 import argparse
-
+from export_results import export_results
 from data_loader import import_delivery
 from analysis_pipeline import process_comments
 from fda_api import update_all_reactions
@@ -20,15 +20,16 @@ def main():
 
     print("\n=== CAMPAIGN COMMENT INSIGHTS ===")
 
-    print("\n[1/3] Importing data...")
+    print("\n[1/4] Importing data...")
     import_delivery(args.delivery)
 
-    print("\n[2/3] Running AI analysis...")
+    print("\n[2/4] Running AI analysis...")
     process_comments()
 
-    print("\n[3/3] Updating FDA intelligence...")
+    print("\n[3/4] Updating FDA intelligence...")
     update_all_reactions()
-
+    print("\n[4/4] Exporting classified comments...")
+    export_results()
     print("\n=== PIPELINE EXECUTION FINISHED ===")
 
 

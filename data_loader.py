@@ -1,4 +1,11 @@
 
+"""
+Loads cleaned CSV data into the SQLite database.
+Detects new, updated, and unchanged records.
+Prevents duplicate records using IDs and content hashes.
+"""
+
+
 import hashlib
 
 from database import get_connection, init_database
