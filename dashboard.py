@@ -80,8 +80,8 @@ def style_chart(fig):
 
 with st.sidebar:
 
-    st.title("◈ WEFRA")
-    st.caption("CAMPAIGN INTELLIGENCE")
+    st.title("🧠 Campaign AI")
+    st.caption("CAMPAIGN INTELLIGENCE PLATFORM")
 
     st.divider()
 
